@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NusaPedia - Eksplorasi Budaya Indonesia</title>
+
+    <style>
+        :root {
+            --primary: #8B0000; 
+            --secondary: #D4AF37;
+            --bg-light: #FDF5E6;
+            --text-dark: #2C1810;
+            --accent: #E97451;
+            --white: #ffffff;
+            --card-shadow: rgba(0,0,0,0.1);
+        }
+
+        /* TEMA GELAP */
+        .dark-mode {
+            --primary: #ff4d4d;
+            --secondary: #f1c40f;
+            --bg-light: #1a1a1a;
+            --text-dark: #f1f1f1;
+            --white: #2d2d2d;
+            --card-shadow: rgba(0,0,0,0.5);
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            margin: 0;
+            padding: 0;
+            color: var(--text-dark);
+            background-color: var(--bg-light);
+            background-image: url('https://www.transparenttextures.com/patterns/batik.png');
+            scroll-behavior: smooth;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* HEADER & HERO */
+        header {
+            padding: 50px 20px;
+            background: linear-gradient(rgba(139, 0, 0, 0.9), rgba(139, 0, 0, 0.8)), 
+                        url('https://www.transparenttextures.com/patterns/black-linen.png');
+            color: #ffffff;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .garuda-icon {
+            width: 100px;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            margin: 0;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            text-shadow: 3px 3px 0px var(--secondary);
+        }
+
+        .bhineka-text {
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+            font-weight: bold;
+            color: var(--secondary);
+            margin-top: 10px;
+        }
+
+        /* FITUR SEARCH */
+        .search-container {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+        }
+
+        #searchInput {
+            padding: 12px 20px;
+            width: 300px;
+            border: 2px solid var(--secondary);
+            border-radius: 25px 0 0 25px;
+            outline: none;
+        }
+
+        .search-btn {
+            background: var(--secondary);
+            border: none;
+            padding: 0 20px;
+            border-radius: 0 25px 25px 0;
+            color: var(--primary);
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #breadcrumb {
+            max-width: 1000px;
+            margin: 20px auto 0;
+            padding: 0 20px;
+            font-size: 0.9rem;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.4s;
+            box-shadow: 0 6px 12px var(--card-shadow);
+            border-bottom: 4px solid transparent;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            border-bottom: 4px solid var(--secondary);
+        }
+
+        .card h3 {
+            margin: 0;
+            color: var(--primary);
+        }
+
+        .btn-back {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 20px 0;
+        }
+
+        #detail {
+            max-width: 900px;
+            margin: 40px auto;
+            background: var(--white);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            display: none;
+            animation: slideUp 0.5s ease;
+        }
+
+        .detail-header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .detail-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px;
+        }
+
+        #detail img {
+            max-width: 100%;
+            max-height: 400px;
+            object-fit: contain; /* Memastikan gambar tidak kepotong */
+            border-radius: 10px;
+            border: 8px solid var(--bg-light);
+        }
+
+        /* FLOATING CONTROLS */
+        .floating-btn-left {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 1000;
+        }
+
+        .floating-btn-right {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .control-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        #audioStatus {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            background: var(--secondary);
+            padding: 10px 20px;
+            border-radius: 30px;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <img src="Data/garuda.png" alt="Garuda" class="garuda-icon">
+    <h1>NusaPedia</h1>
+    <p class="subtitle">Gerbang Digital Budaya Nusantara</p>
+    <div class="bhineka-text">BHINEKA TUNGGAL IKA</div>
+    
+    <div class="search-container">
+        <input type="text" id="searchInput" placeholder="Cari Provinsi..." onkeyup="searchProvinsi()">
+        <button class="search-btn">Cari</button>
+    </div>
+</header>
+
+<div id="breadcrumb">Beranda</div>
+
+<div id="mainView">
+    <div id="provinsiList" class="container"></div>
+</div>
+
+<div id="kategoriView" style="display: none; text-align: center;">
+    <h2 id="currentProvName" style="color: var(--primary); font-size: 2.5rem; margin-top: 40px;"></h2>
+    <button class="btn-back" onclick="backToHome()">Kembali ke Daftar Provinsi</button>
+    <div id="kategoriList" class="container"></div>
+</div>
+
+<div id="detail">
+    <div class="detail-header">
+        <h2 id="detailTitle" style="margin:0;"></h2>
+    </div>
+    <div class="detail-content">
+        <div id="imageContainer"></div>
+        <p id="detailDesc"></p>
+        <button class="btn-back" onclick="closeDetail()">Tutup Detail</button>
+    </div>
+</div>
+
+<div class="floating-btn-left">
+    <button class="control-btn" onclick="startQuiz()">Quiz Budaya</button>
+</div>
+
+<div class="floating-btn-right">
+    <button class="control-btn" onclick="toggleTheme()">Mode Terang/Gelap</button>
+</div>
+
+<div id="audioStatus">
+    <span id="audioName" style="font-weight: bold; font-size: 0.8rem; color: darkred;">Memutar Musik Daerah...</span>
+</div>
+
+<footer>
+    &copy; 2026 NusaPedia - Ensiklopedia Budaya Indonesia Terlengkap
+</footer>
+
+<script>
+const provinces = [
+{
+    name: "Jawa Barat",
+    audio: "Data/Jawa_Barat/manukdadali.mp3",
+    budaya: {
+        makananKhas: { name: "Karedok", desc: "Karedok adalah makanan khas Sunda yang menggunakan sayuran mentah seperti kacang panjang, timun, dan tauge, disajikan dengan bumbu kacang. Dikenal sebagai makanan sehat dan segar.", image: "Data/Jawa_Barat/makanan_jabar.jpeg" },
+        pakaianAdat: { name: "Kebaya Sunda", desc: "Pakaian adat Sunda umumnya berupa kebaya untuk wanita dan pangsi untuk pria, dipadukan dengan kain batik atau jarik sebagai bawahan. Mencerminkan kesederhanaan dan keanggunan.", image: "Data/Jawa_Barat/pakaian_jabar.jpeg" },
+        tarianDaerah: { name: "Jaipong", desc: "Jaipongan merupakan seni pertunjukan khas Jawa Barat yang berkembang dari tari pergaulan masyarakat Sunda, dan menjadi identitas Jawa Barat.", image: "Data/Jawa_Barat/tari_jabar.jpeg" },
+        senjataTradisional: { name: "Kujang", desc: "Kujang adalah senjata tradisional berbentuk melengkung unik, menyerupai peta wilayahnya. awalnya digunakan untuk bertani dan berburu. kini menjadi simbol budaya dan kekuatan Masyarakat Sunda.", image: "Data/Jawa_Barat/senjata_jabar.jpeg" },
+        alatMusikTradisional: { name: "Angklung", desc: "Angklung adalah alat musik bambu yang dimainkan dengan cara digoyangkan dan menghasilkan nada ganda. Digunakan juga sebagai media pendidikan dan seni.", image: "Data/Jawa_Barat/alatmusik_jabar.jpeg" },
+        rumahAdat: { name: "Keraton Kasepuhan", desc: "Keraton Kasepuhan ini memiliki pembagian ruang seperti Jinem (pendopo), Pringgodani (tempat perintah), dan Prabayasa (ruang tamu dan istirahat sultan).", image: "Data/Jawa_Barat/rmhadat_jabar.jpeg" },
+        bahasaDaerah: { name: "Bahasa Sunda", desc: "Bahasa Sunda merupakan Bahasa utama di Jawa Barat dan memiliki tingkatan tutur (halus, loma, kasar). Selain sebagai alat komunikasi, bahasa Sunda juga menjadi identitas budaya masyarakat.contoh : “Kumaha damang?” = Apa kabar?" }
+    }
+},
+{
+    name: "Bali",
+    audio: "Data/Bali/proyekgede.mp3",
+    budaya: {
+        makananKhas: { name: "Ayam Betutu", desc: "Ayam Betutu adalah masakan khas Bali yang dimasak dengan bumbu lengkap dan proses lama, biasanya disajikan dalam upacara adat.", image: "Data/Bali/makanan_bali.jpeg" },
+        pakaianAdat: { name: "Payas Agung", desc: "Digunakan dalam upacara adat, dengan udeng untuk pria dan kebaya untuk wanita.", image: "Data/Bali/pakaian_bali.jpeg" },
+        tarianDaerah: { name: "Tari Kecak", desc: "Tari Kecak adalah tarian khas Bali yang melibatkan banyak penari pria dengan iringan suara “cak” tanpa alat music, dan menceritakan kisah Ramayana.", image: "Data/Bali/tari_bali.jpeg" },
+        senjataTradisional: { name: "Keris", desc: "Keris adalah Senjata tradisional yang memiliki nilai budaya dan spiritual tinggi.", image: "Data/Bali/senjata_bali.jpeg" },
+        alatMusikTradisional: { name: "Gamelan", desc: "Gamelan Bali adalah ansambel musik tradisional dengan ritme dinamis yang digunakan dalam upacara dan pertunjukan.", image: "Data/Bali/alatmusik_bali.jpeg" },
+        rumahAdat: { name: "Rumah Adat Bali", desc: "Rumah adat Bali terdiri dari beberapa bangunan dalam satu pekarangan, masing-masing memiliki fungsi sesuai filosofi Hindu Bali.", image: "Data/Bali/rmhadat_bali.jpeg" },
+        bahasaDaerah: { name: "Bahasa Bali", desc: "Bahasa Bali memiliki tingkatan bahasa (alus, madya, kasar) sesuai norma sosial masyarakat. contohnya : “Om Swastiastu” = Salam sejahtera" }
+    }
+},
+{
+    name: "Sumatera Barat",
+    audio: "Data/Sumatera_Barat/taragapulang.mp3",
+    budaya: {
+        makananKhas: { name: "Rendang", desc: "Rendang adalah masakan daging khas Minangkabau yang dimasak dengan santan dan rempah hingga kering. Dikenal sebagai salah satu makanan terenak di dunia, dan melambangkan kesabaran serta kekayaan budaya.", image: "Data/Sumatera_Barat/makanan_sumbar.jpeg" },
+        pakaianAdat: { name: "Bundo Kanduang", desc: "Pakaian adat Minangkabau dikenal mewah dan penuh hiasan, seperti suntiang(kepala berbentu tanduk) pada wanita, yang melambangkan kehormatan dan status sosial.", image: "Data/Sumatera_Barat/pakaian_sumbar.jpeg" },
+        tarianDaerah: { name: "Tari Piring", desc: "Tari Piring adalah tarian tradisional Minangkabau yang menggunakan piring sebagai properti dan melambangkan rasa syukur atas hasil panen.", image: "Data/Sumatera_Barat/tari_sumbar.jpeg" },
+        senjataTradisional: { name: "Kerambit", desc: "Kerambit adalah senjata kecil berbentuk melengkung seperti cakar, digunakan dalam seni bela diri Minangkabau.", image: "Data/Sumatera_Barat/senjata_sumbar.jpeg" },
+        alatMusikTradisional: { name: "Talempong", desc: "Talempong adalah alat musik pukul dari logam yang dimainkan dalam upacara adat dan pertunjukan.", image: "Data/Sumatera_Barat/alatmusik_sumbar.jpeg" },
+        rumahAdat: { name: "Rumah Gadang", desc: "Rumah Gadang memiliki atap berbentuk tanduk kerbau (gonjong) dan berfungsi sebagai tempat tinggal sekaligus pusat kegiatan keluarga.", image: "Data/Sumatera_Barat/rmhadat_sumbar.jpeg" },
+        bahasaDaerah: { name: "Bahasa Minangkabau", desc: "Bahasa Minangkabau memiliki berbagai dialek seperti Padang dan Bukittinggi, digunakan dalam kehidupan sehari-hari dan adat. Contoh : “Apo kaba?” = Apa kabar?" }
+    }
+},
+{
+    name: "Papua",
+    audio: "Data/Papua/sajojo.mp3",
+    budaya: {
+        makananKhas: { name: "Papeda", desc: "Papeda adalah makanan berbahan sagu dengan tekstur kental, biasanya disajikan dengan ikan kuah kuning.", image: "Data/Papua/makanan_papua.jpeg" },
+        pakaianAdat: { name: "Koteka dan Rok Rumbai", desc: "Pakaian adat Papua menggunakan bahan alami dan aksesoris khas yang mencerminkan budaya papua. Berupa koteka untuk pria dan rok rumbai untuk wanita, dibuat dari bahan alami seperti serat tumbuhan.", image: "Data/Papua/pakaian_papua.jpeg" },
+        tarianDaerah: { name: "Tari Yospan", desc: "Tari Yospan adalah tarian pergaulan khas Papua yang menggambarkan kebersamaan dan semangat masyarakat.", image: "Data/Papua/tari_papua.jpeg" },
+        senjataTradisional: { name: "Busur dan Panah", desc: "Digunakan untuk berburu dan bertahan hidup serta menjadi bagian penting budaya Masyarakat  Papua.", image: "Data/Papua/senjata_papua.jpeg" },
+        alatMusikTradisional: { name: "Tifa", desc: "Tifa adalah alat musik pukul khas Papua yang digunakan dalam upacara adat dan tarian.", image: "Data/Papua/alatmusik_papua.jpeg" },
+        rumahAdat: { name: "Honai", desc: "Honai adalah rumah tradisional berbentuk bulat dengan atap jerami, berfungsi melindungi dari cuaca dingin.", image: "Data/Papua/rmhadat_papua.jpeg" },
+        bahasaDaerah: { name: "Bahasa Papua", desc: "Papua memiliki ratusan bahasa daerah yang mencerminkan keberagaman suku dan budaya. seperti Dani, Asmat, dan Biak yang digunakan sesuai suku.contoh(biak): “Wari” = Matahari" }
+    }
+},
+{
+    name: "Kalimantan Tengah",
+    audio: "Data/Kalimantan_Tengah/isenmulang.mp3",
+    budaya: {
+        makananKhas: { name: "Juhu Singkah", desc: "Juhu Singkah adalah masakan berbahan rotan muda yang dimasak dengan santan dan rempah khas Dayak.", image: "Data/Kalimantan_Tengah/foodkhas_kalteng.jpeg" },
+        pakaianAdat: { name: "Ta'a dan Sapei Sapaq", desc: "Pakaian adat Dayak dihiasi manik-manik dan bulu burung sebagai simbol keindahan dan identitas budaya. Terdiri dari Ta’a (wanita) dan Sapei Sapaq (pria)", image: "Data/Kalimantan_Tengah/pakaian_kalteng.jpeg" },
+        tarianDaerah: { name: "Tari Mandau", desc: "Tari Mandau menggambarkan semangat kepahlawanan suku Dayak dan menggunakan properti senjata tradisional.", image: "Data/Kalimantan_Tengah/tari_kalteng.jpeg" },
+        senjataTradisional: { name: "Mandau", desc: "Mandau adalah senjata khas Dayak yang memiliki nilai budaya dan spiritual tinggi.", image: "Data/Kalimantan_Tengah/senjataa_kalteng.jpeg" },
+        alatMusikTradisional: { name: "Sape", desc: "Sape adalah alat musik petik khas Dayak dengan suara lembut dan khas.", image: "Data/Kalimantan_Tengah/alatmusik_kalteng.jpeg" },
+        rumahAdat: { name: "Rumah Betang", desc: "Rumah Betang adalah rumah panjang yang dihuni banyak keluarga dan melambangkan kebersamaan.", image: "Data/Kalimantan_Tengah/rmhadat_kalteng.jpeg" },
+        bahasaDaerah: { name: "Bahasa Dayak", desc: "Bahasa Dayak terdiri dari sub-bahasa seperti Ngaju dan Ma’anyan yang digunakan oleh suku Dayak dalam kehidupan sehari-hari dan adat. Contoh (Ngaju): “Isen mulang” = Pantang menyerah" }
+    }
+}
+];
+
+let currentAudio = null;
+
+function renderHome(data = provinces) {
+    const list = document.getElementById("provinsiList");
+    list.innerHTML = "";
+    data.forEach(p => {
+        const div = document.createElement("div");
+        div.className = "card";
+        div.innerHTML = `<h3>${p.name}</h3>`;
+        div.onclick = () => showKategori(p);
+        list.appendChild(div);
+    });
+}
+
+function searchProvinsi() {
+    const query = document.getElementById("searchInput").value.toLowerCase();
+    const filtered = provinces.filter(p => p.name.toLowerCase().includes(query));
+    renderHome(filtered);
+}
+
+function showKategori(p) {
+    document.getElementById("mainView").style.display = "none";
+    document.getElementById("kategoriView").style.display = "block";
+    document.getElementById("breadcrumb").innerHTML = `Beranda > ${p.name}`;
+    document.getElementById("currentProvName").innerText = p.name;
+    
+    const list = document.getElementById("kategoriList");
+    list.innerHTML = "";
+
+    Object.keys(p.budaya).forEach(key => {
+        const div = document.createElement("div");
+        div.className = "card";
+        div.innerHTML = `<h3>${formatKey(key)}</h3>`;
+        div.onclick = () => showDetail(p.budaya[key], p.name);
+        list.appendChild(div);
+    });
+
+    if(p.audio) playAudio(p.audio);
+}
+
+function showDetail(item, provName) {
+    document.getElementById("detail").style.display = "block";
+    document.getElementById("detailTitle").innerText = item.name;
+    document.getElementById("detailDesc").innerText = item.desc;
+    document.getElementById("breadcrumb").innerHTML = `Beranda > ${provName} > ${item.name}`;
+    
+    const imgCont = document.getElementById("imageContainer");
+    imgCont.innerHTML = item.image ? `<img src="${item.image}" alt="${item.name}">` : "<em>Gambar tidak tersedia</em>";
+    
+    document.getElementById("detail").scrollIntoView({ behavior: "smooth" });
+}
+
+function backToHome() {
+    document.getElementById("mainView").style.display = "block";
+    document.getElementById("kategoriView").style.display = "none";
+    document.getElementById("detail").style.display = "none";
+    document.getElementById("breadcrumb").innerHTML = `Beranda`;
+    if(currentAudio) {
+        currentAudio.pause();
+        document.getElementById("audioStatus").style.display = "none";
+    }
+}
+
+function closeDetail() {
+    document.getElementById("detail").style.display = "none";
+}
+
+function playAudio(src) {
+    if (currentAudio) currentAudio.pause();
+    currentAudio = new Audio(src);
+    currentAudio.play().then(() => {
+        document.getElementById("audioStatus").style.display = "flex";
+    }).catch(err => console.log("Audio play blocked"));
+}
+
+
+function formatKey(key) {
+    return key
+        .replace(/([A-Z])/g, ' $1') 
+        .replace(/^./, str => str.toUpperCase()); 
+}
+
+
+function toggleTheme() {
+    document.body.classList.toggle("dark-mode");
+}
+
+
+function startQuiz() {
+    const questions = [
+        { q: "Senjata tradisional Kujang berasal dari?", a: "Jawa Barat" },
+        { q: "Apa nama rumah adat dari provinsi Papua?", a: "Honai" },
+        { q: "Alat musik Sape berasal dari daerah?", a: "Kalimantan Tengah" },
+        { q: "Tari Piring berasal dari provinsi?", a: "Sumatera Barat" },
+        { q: "Betutu adalah makanan khas dari?", a: "Bali" }
+    ];
+    
+    const randomQuestion = questions[Math.floor(Math.random() * questions.length)];
+    const userAnswer = prompt(randomQuestion.q);
+    
+    if (userAnswer != null) {
+        if (userAnswer.toLowerCase() === randomQuestion.a.toLowerCase()) {
+            alert("yeayy...Jawaban kamu benar!");
+        } else {
+            alert("hmmm..Jawabannya kurang tepat, yang benar adalah: " + randomQuestion.a);
+        }
+    }
+}
+
+renderHome();
+</script>
+
+</body>
+</html>
